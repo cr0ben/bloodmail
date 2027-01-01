@@ -287,7 +287,14 @@ priv fn draw_mail_focus(s: App, mut f: Frame) needs { Window } {
         let ink = blend(f.p.blue, f.p.ink, 17)
         tint(rect(row.x + 1, row.y + 5, 3, row.h - 10), 2, ink, 255)
     } else if s.page == .Reader {
-        tint(rect(f.side + 8, 114, 3, f.h - 138), 2, f.p.blue, 197)
+        if split_active(s) {
+            if s.selected >= s.rows.len() { return }
+            let row = control_target(f, .Open(s.rows[s.selected])) ?? return
+            let ink = blend(f.p.blue, f.p.ink, 17)
+            tint(rect(row.x + 1, row.y + 5, 3, row.h - 10), 2, ink, 255)
+        } else {
+            tint(rect(f.side + 8, 114, 3, f.h - 138), 2, f.p.blue, 197)
+        }
     } else if s.page == .Compose && !s.aid.selecting && s.form.focus == s.form.multiline {
         let r = f.text_scroll
         tint(rect(r.x - 8, r.y, 3, r.h), 2, f.p.blue, 208)

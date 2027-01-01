@@ -117,6 +117,12 @@ priv fn typing(mut s: App, input: Input, insert: str) -> Action needs { Window, 
         if !ctrl && !shift && (contact_key(mut s, key) || topic_key(mut s, key)) { return .None }
     }
     if input.kind == KEY && key != 27 {
+        // In split view the list stays visible beside the reader, so the
+        // arrow keys move through conversations instead of scrolling a
+        // pane the user may not have focused.
+        if split_active(s) && s.page == .Reader && input.mods == 0 && (key == DOWN || key == UP) {
+            return message_shortcut(mut s, if key == DOWN { "row-down" } else { "row-up" })
+        }
         let chord = Chord { key, mods: input.mods & (CTRL | SHIFT | ALT) }
         if app_shortcut(mut s, chord, input.delta == 1) is .Some(action) { return action }
     }
